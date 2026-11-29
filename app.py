@@ -1,23 +1,17 @@
 
 import os
-import tempfile
+import uuid
 import gradio as gr
 
-from pathlib import Path
 from groq import Groq
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
-api_key = os.environ["GROQ_API_KEY"]
-
-client = Groq(api_key=api_key)
-
-MODEL_NAME = "openai/gpt-oss-120b"
-
-# 使用獨立的展示用日記資料夾
-DIARY_DIR = Path(
-    tempfile.mkdtemp(prefix="xiaobao_demo_")
+client = Groq(
+    api_key=os.environ["GROQ_API_KEY"]
 )
 
-DIARY_PATH = DIARY_DIR / "diary.json"
+MODEL_NAME = "openai/gpt-oss-120b"
 
 
 SYSTEM_PROMPT = """
@@ -425,51 +419,6 @@ def clear_content():
 
 print("Gradio 處理函式建立成功！")
 
-import json
-import os
-import uuid
-
-from datetime import datetime
-from zoneinfo import ZoneInfo
-from threading import Lock
-
-diary_lock = Lock()
-
-
-# 讀取所有日記
-def load_diaries():
-
-    if not DIARY_PATH.exists():
-        return []
-
-    with open(DIARY_PATH, "r", encoding="utf-8") as file:
-        diaries = json.load(file)
-
-    if not isinstance(diaries, list):
-        raise ValueError("日記檔案格式錯誤")
-
-    return diaries
-
-
-# 將日記寫入 JSON
-def save_diaries(diaries):
-
-    temp_path = DIARY_PATH.with_suffix(".tmp")
-
-    with open(temp_path, "w", encoding="utf-8") as file:
-
-        json.dump(
-            diaries,
-            file,
-            ensure_ascii=False,
-            indent=4
-        )
-
-    os.replace(temp_path, DIARY_PATH)
-
-
-print("JSON 讀取與儲存函式建立成功！")
-
 EVENT_TYPE_MAP = {
     "happy": "開心事件",
     "daily": "輕鬆日常",
@@ -555,116 +504,6 @@ def clear_content_with_type():
 
 
 print("事件分類與生成函式建立成功！")
-
-def save_diary_with_type(event, reply, generated_event, event_type):
-
-    event = (event or "").strip()
-    reply = (reply or "").strip()
-
-    # 檢查資料
-    if not event:
-        return "⚠️ 請先輸入生活事件。"
-
-    if not reply:
-        return "⚠️ 請先產生或確認小寶的回覆。"
-
-    if event != generated_event:
-        return "⚠️ 原始事件已變更，請重新生成回覆後再儲存。"
-
-    # 檢查事件類型
-    if event_type not in EVENT_TYPES:
-        event_type = "未分類"
-
-    # 取得台灣日期與時間
-    now = datetime.now(ZoneInfo("Asia/Taipei"))
-
-    # 建立日記資料
-    diary = {
-        "id": str(uuid.uuid4()),
-        "date": now.strftime("%Y-%m-%d"),
-        "time": now.strftime("%H:%M:%S"),
-        "event": event,
-        "reply": reply,
-        "event_type": event_type
-    }
-
-    try:
-
-        with diary_lock:
-
-            diaries = load_diaries()
-
-            diaries.append(diary)
-
-            save_diaries(diaries)
-
-        return (
-            f"✅ 日記儲存成功！"
-            f"事件類型：{event_type}，"
-            f"目前共有 {len(diaries)} 篇日記。"
-        )
-
-    except Exception as e:
-
-        print("儲存錯誤類型：", type(e).__name__)
-
-        return "❌ 日記儲存失敗，請檢查日記儲存設定。"
-
-
-print("新版日記儲存函式建立成功！")
-
-import pandas as pd
-
-from collections import Counter
-
-
-def get_statistics():
-
-    try:
-
-        # 讀取所有日記
-        with diary_lock:
-            diaries = load_diaries()
-
-        # 記錄各類型篇數
-        types = []
-
-        for diary in diaries:
-
-            event_type = diary.get("event_type", "未分類")
-
-            if event_type not in EVENT_TYPES:
-                event_type = "未分類"
-
-            types.append(event_type)
-
-        counts = Counter(types)
-
-        # 建立統計表格
-        df = pd.DataFrame({
-            "事件類型": EVENT_TYPES,
-            "篇數": [counts.get(t, 0) for t in EVENT_TYPES]
-        })
-
-        # 統計摘要
-        summary = (
-            f"日記總篇數：{len(diaries)} 篇\n"
-            f"已分類日記：{len(diaries) - counts['未分類']} 篇\n"
-            f"未分類日記：{counts['未分類']} 篇"
-        )
-
-        return summary, df, df
-
-    except Exception as e:
-
-        print("統計錯誤類型：", type(e).__name__)
-
-        empty_df = pd.DataFrame(columns=["事件類型", "篇數"])
-
-        return "❌ 統計資料讀取失敗。", None, empty_df
-
-
-print("統計函式建立成功！")
 
 import gradio as gr
 
@@ -841,15 +680,135 @@ custom_css = """
 
 print("專屬主題與 CSS 建立成功！")
 
+
+def save_diary_with_type(
+    event, reply, generated_event,
+    event_type, diaries
+):
+
+    diaries = list(diaries or [])
+    event = (event or "").strip()
+    reply = (reply or "").strip()
+
+    if not event:
+        return "⚠️ 請先輸入生活事件。", diaries
+
+    if not reply:
+        return "⚠️ 請先生成回覆。", diaries
+
+    if event != generated_event:
+        return "⚠️ 事件已修改，請重新生成。", diaries
+
+    if event_type not in EVENT_TYPES:
+        event_type = "未分類"
+
+    now = datetime.now(ZoneInfo("Asia/Taipei"))
+
+    diaries.append({
+        "id": str(uuid.uuid4()),
+        "date": now.strftime("%Y-%m-%d"),
+        "time": now.strftime("%H:%M:%S"),
+        "event": event,
+        "reply": reply,
+        "event_type": event_type
+    })
+
+    return (
+        f"✅ 日記已保存！目前共 {len(diaries)} 篇。",
+        diaries
+    )
+
+
+
+import pandas as pd
+from collections import Counter
+
+def get_statistics(diaries=None):
+
+    diaries = list(diaries or [])
+
+    counts = Counter(
+        d.get("event_type", "未分類")
+        if d.get("event_type") in EVENT_TYPES
+        else "未分類"
+        for d in diaries
+    )
+
+    df = pd.DataFrame({
+        "事件類型": EVENT_TYPES,
+        "篇數": [counts[t] for t in EVENT_TYPES]
+    })
+
+    summary = (
+        f"日記總篇數：{len(diaries)} 篇\n"
+        f"已分類日記：{len(diaries)-counts['未分類']} 篇\n"
+        f"未分類日記：{counts['未分類']} 篇"
+    )
+
+    max_count = max(
+        1, max(counts.values(), default=0)
+    )
+
+    chart = """
+    <div style="background:#FFFFFF;
+                padding:20px;
+                border-radius:16px;
+                color:#59452F;">
+
+        <h3 style="text-align:center;">
+            生活事件類型分布
+        </h3>
+    """
+
+    for t in EVENT_TYPES:
+
+        count = counts[t]
+        percent = count / max_count * 100
+
+        chart += f"""
+        <div style="display:flex;
+                    align-items:center;
+                    gap:10px;
+                    margin:15px 0;">
+
+            <div style="width:80px;
+                        flex-shrink:0;">
+                {t}
+            </div>
+
+            <div style="flex:1;
+                        min-width:0;
+                        background:#F1E9D9;
+                        border-radius:8px;">
+
+                <div style="width:{percent}%;
+                            height:25px;
+                            background:#F5B942;
+                            border-radius:8px;">
+                </div>
+
+            </div>
+
+            <div style="min-width:25px;">
+                {count}
+            </div>
+
+        </div>
+        """
+
+    chart += "</div>"
+
+    return summary, chart, df
+
+
 from html import escape
 
 
-def show_history_cards(selected_date=None):
+def show_history_cards(selected_date=None, diaries=None):
 
     try:
 
-        with diary_lock:
-            diaries = load_diaries()
+        diaries = list(diaries or [])
 
         # 依選擇日期篩選
         if selected_date is not None:
@@ -935,14 +894,37 @@ def show_history_cards(selected_date=None):
         return "", "❌ 歷史紀錄讀取失敗。"
 
 
-def show_all_history_cards():
+def show_all_history_cards(diaries):
 
-    cards, status = show_history_cards(None)
+    cards, status = show_history_cards(None, diaries)
 
     return None, cards, status
 
 
 print("歷史日記卡片建立成功！")
+
+
+def save_and_refresh(
+    event, reply, generated_event,
+    event_type, diaries, selected_date
+):
+
+    status, diaries = save_diary_with_type(
+        event, reply, generated_event,
+        event_type, diaries
+    )
+
+    cards, history_status = show_history_cards(
+        selected_date, diaries
+    )
+
+    summary, chart, table = get_statistics(diaries)
+
+    return (
+        status, diaries, cards,
+        history_status, summary, chart, table
+    )
+
 
 # 判斷 Gradio 版本
 gradio_major = int(gr.__version__.split(".")[0])
@@ -1004,7 +986,6 @@ with gr.Blocks(
         with gr.Tab("📝 今日心情日記"):
 
             gr.Markdown("## 今天，想記下什麼故事呢？")
-            gr.Markdown("展示版使用共用測試紀錄，請勿輸入個人敏感資料。輸入事件將交由 Groq AI 處理。")
 
             event_input = gr.Textbox(
                 label="今天發生了什麼事？",
@@ -1077,6 +1058,18 @@ with gr.Blocks(
 
             generated_event = gr.State("")
 
+            diary_store = gr.BrowserState(
+                value=[],
+                storage_key="xiaobao_diary_v1",
+                secret=os.environ["DIARY_STORAGE_SECRET"]
+            )
+
+            gr.Markdown(
+                "📌 日記保存於目前使用的瀏覽器。"
+                "請勿使用共用電腦記錄敏感資料。"
+                "輸入事件會交由 Groq AI 處理。"
+            )
+
 
         # ============================
         # 第二頁：歷史日記紀錄
@@ -1142,15 +1135,7 @@ with gr.Blocks(
                 elem_id="stats-summary"
             )
 
-            stats_chart = gr.BarPlot(
-            x="事件類型",
-            y="篇數",
-            title="生活事件類型分布",
-            x_label_angle=-45,
-            y_axis_format="d",
-            height=450,
-            sort=EVENT_TYPES
-            )
+            stats_chart = gr.HTML()
 
             with gr.Accordion(
                 "📋 查看詳細統計資料",
@@ -1221,42 +1206,31 @@ with gr.Blocks(
     # 儲存日記
     # ============================
 
+
     save_btn.click(
-        fn=save_diary_with_type,
+        fn=save_and_refresh,
         inputs=[
             event_input,
             reply_output,
             generated_event,
-            event_type_output
+            event_type_output,
+            diary_store,
+            date_filter
         ],
-        outputs=status_output
-
-    ).then(
-        fn=show_history_cards,
-        inputs=date_filter,
         outputs=[
+            status_output,
+            diary_store,
             history_output,
-            history_status
-        ]
-
-    ).then(
-        fn=get_statistics,
-        inputs=None,
-        outputs=[
+            history_status,
             stats_summary,
             stats_chart,
             stats_table
         ]
     )
 
-
-    # ============================
-    # 歷史紀錄查詢
-    # ============================
-
     search_btn.click(
         fn=show_history_cards,
-        inputs=date_filter,
+        inputs=[date_filter, diary_store],
         outputs=[
             history_output,
             history_status
@@ -1265,7 +1239,7 @@ with gr.Blocks(
 
     show_all_btn.click(
         fn=show_all_history_cards,
-        inputs=None,
+        inputs=diary_store,
         outputs=[
             date_filter,
             history_output,
@@ -1275,7 +1249,7 @@ with gr.Blocks(
 
     refresh_btn.click(
         fn=show_history_cards,
-        inputs=date_filter,
+        inputs=[date_filter, diary_store],
         outputs=[
             history_output,
             history_status
@@ -1284,7 +1258,7 @@ with gr.Blocks(
 
     history_tab.select(
         fn=show_history_cards,
-        inputs=date_filter,
+        inputs=[date_filter, diary_store],
         outputs=[
             history_output,
             history_status
@@ -1298,7 +1272,7 @@ with gr.Blocks(
 
     stats_refresh_btn.click(
         fn=get_statistics,
-        inputs=None,
+        inputs=diary_store,
         outputs=[
             stats_summary,
             stats_chart,
@@ -1308,7 +1282,7 @@ with gr.Blocks(
 
     stats_tab.select(
         fn=get_statistics,
-        inputs=None,
+        inputs=diary_store,
         outputs=[
             stats_summary,
             stats_chart,
@@ -1323,7 +1297,7 @@ with gr.Blocks(
 
     demo.load(
         fn=show_history_cards,
-        inputs=date_filter,
+        inputs=[date_filter, diary_store],
         outputs=[
             history_output,
             history_status
@@ -1332,7 +1306,7 @@ with gr.Blocks(
 
     demo.load(
         fn=get_statistics,
-        inputs=None,
+        inputs=diary_store,
         outputs=[
             stats_summary,
             stats_chart,
@@ -1365,8 +1339,6 @@ print("最終美化版介面建立成功！")
 
 if __name__ == "__main__":
 
-    web_password = os.environ["DEMO_PASSWORD"]
-
     demo.queue()
 
     demo.launch(
@@ -1375,7 +1347,9 @@ if __name__ == "__main__":
             os.environ.get("PORT", "7860")
         ),
         share=False,
-        auth=("demo", web_password),
-        blocked_paths=[str(DIARY_DIR)],
+        auth=(
+            "demo",
+            os.environ["DEMO_PASSWORD"]
+        ),
         **launch_style
     )
