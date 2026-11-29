@@ -1059,7 +1059,7 @@ with gr.Blocks(
             generated_event = gr.State("")
 
             diary_store = gr.BrowserState(
-                value=[],
+                [],
                 storage_key="xiaobao_diary_v1",
                 secret=os.environ["DIARY_STORAGE_SECRET"]
             )
