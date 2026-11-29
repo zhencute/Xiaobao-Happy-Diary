@@ -16,14 +16,15 @@
 <body>
 <header class="top"><div class="wrap nav">
 <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">☀</span>小寶的快樂腦迴路</a>
-<nav class="links" aria-label="主要導覽"><a href="#about">專案介紹</a><a href="#flow">系統架構</a><a href="#demo">回應示範</a><a href="#run" class="btn">開啟專案 ↗</a></nav>
+<nav class="links" aria-label="主要導覽"><a href="#about">專案介紹</a><a href="#flow">系統架構</a><a href="#demo">回應示範</a><a href="https://xiaobao-happy-diary.onrender.com" class="btn" target="_blank" rel="noopener">立即體驗 ↗</a></nav>
 </div></header>
 <main id="top">
 <section class="hero"><div class="wrap hero-grid">
 <div><div class="eyebrow">Generative AI · Final Project / 期末專案</div>
 <h1>小寶的<br>快樂腦迴路<span>AI 情緒轉換日記系統</span></h1>
 <p>換個角度，記錄每一天的小故事。讓 AI 先理解事件和情緒，再以符合情境的方式回應；在尊重真實感受的前提下，陪伴你整理自己的生活。</p>
-<div class="actions"><a class="btn colab-link" href="https://colab.research.google.com/github/zhencute/Xiaobao-Happy-Diary/blob/main/xiaobao_diary.ipynb" target="_blank" rel="noopener">▶ 開啟 Google Colab</a><a class="btn secondary" href="#demo">看看回應示範</a></div>
+<div class="actions"><a class="btn" href="https://xiaobao-happy-diary.onrender.com" target="_blank" rel="noopener">✨ 立即體驗 AI 日記系統 ↗</a><a class="btn secondary" href="#demo">看看回應示範</a></div>
+<p class="muted" style="font-size:.82rem">使用展示帳號 demo 與另行提供的密碼登入。免費伺服器首次或休眠後開啟可能需等待約一分鐘。</p>
 <div class="chips"><span class="chip">兩階段 Prompt</span><span class="chip">Python / Gradio</span><span class="chip">Groq API</span><span class="chip">日記與統計</span></div>
 </div>
 <div class="hero-art" aria-label="微笑的小太陽，抱著鼠尾草綠日記本">
@@ -51,7 +52,7 @@
 <div class="card feature"><span class="icon">📝</span><h3>今日心情日記</h3><p>輸入生活事件，讓 AI 理解當下情境與感受。</p></div>
 <div class="card feature"><span class="icon">🧠</span><h3>兩階段 AI 生成</h3><p>Planner 先規劃，Writer 再依原始事件生成合適的回覆。</p></div>
 <div class="card feature"><span class="icon">✎</span><h3>自訂及重新生成</h3><p>檢視回應計畫、修改回覆及事件分類，或重新產生版本。</p></div>
-<div class="card feature"><span class="icon">💾</span><h3>日記保存</h3><p>經使用者確認後，將日記以 JSON 保存於 Google Drive。</p></div>
+<div class="card feature"><span class="icon">💾</span><h3>日記保存</h3><p>經使用者確認後保存日記；正式操作版保存在目前瀏覽器，Colab 原始版使用 JSON 與 Google Drive。</p></div>
 <div class="card feature"><span class="icon">📚</span><h3>歷史日記查詢</h3><p>卡片式呈現過去的日記，支援日曆日期查詢。</p></div>
 <div class="card feature"><span class="icon">📊</span><h3>事件類型統計</h3><p>透過長條圖與表格回顧已儲存的事件分布，而非心理評估。</p></div>
 </div></div></section>
@@ -61,7 +62,7 @@
 <div class="step ai"><span class="num">STEP 02 · AI</span><strong>Planner</strong><p>分析事實、情緒、事件類型及回應策略。</p></div>
 <div class="step ai"><span class="num">STEP 03 · AI</span><strong>Writer</strong><p>同時接收原始事件及計畫，重新核對後產生回覆。</p></div>
 <div class="step"><span class="num">STEP 04</span><strong>確認與修改</strong><p>使用者檢視、編輯內容及分類。</p></div>
-<div class="step store"><span class="num">STEP 05</span><strong>日記保存</strong><p>主動儲存至 JSON，供歷史查詢與統計。</p></div>
+<div class="step store"><span class="num">STEP 05</span><strong>日記保存</strong><p>主動保存日記，供歷史查詢與統計。</p></div>
 </div>
 <div class="flow-note"><b>設計重點：</b>Writer 不只依照 Planner，也重新閱讀原始事件；若兩者不一致，優先採用原事件。真誠理解優先於強行幽默。</div>
 </div></section>
@@ -79,21 +80,21 @@
 <div class="field">📝 原始事件</div><p id="case-event">今天出門忘記帶傘，結果被雨淋濕了。</p>
 <details open><summary>📋 Planner 回應規劃（摘要）</summary><p id="case-plan">理解被淋濕的不便；可以適度使用生活化幽默，最後自然關心使用者。</p></details>
 <div class="field">☀️ Writer 回應範例</div><div class="demo-answer" id="case-reply">今天的天空也太熱情了吧，免費淋浴說來就來！不過被雨淋濕真的有點狼狽，先換件乾爽的衣服吧。今天的小插曲，就留給以後當故事講。</div>
-<p class="privacy">示範不會收集或儲存資料。真正的 AI 生成、編輯、儲存及查詢功能請使用 Google Colab。</p>
+<p class="privacy">示範不會收集或儲存資料。真正的 AI 生成、編輯、儲存及查詢功能請使用 <a href="https://xiaobao-happy-diary.onrender.com" target="_blank" rel="noopener">正式操作網頁</a>。</p>
 </div></div></div></section>
 <section class="section"><div class="wrap"><div class="overline">05 / TECHNOLOGY</div><h2>實作技術</h2><div class="tech">
 <div><b>Python</b><small>核心流程與函式</small></div>
-<div><b>Google Colab</b><small>開發及執行環境</small></div>
+<div><b>Google Colab / Render</b><small>程式開發及雲端部署</small></div>
 <div><b>Gradio</b><small>三頁籤互動網頁</small></div>
 <div><b>Groq API</b><small>GPT-OSS 120B 文字生成</small></div>
 <div><b>Prompt Engineering</b><small>System / Planner / Writer</small></div>
-<div><b>JSON + Google Drive</b><small>日記持久保存</small></div>
+<div><b>BrowserState / JSON</b><small>網頁版瀏覽器儲存；Colab 版 Google Drive</small></div>
 <div><b>Pandas</b><small>分類統計及圖表資料</small></div>
 <div><b>HTML / CSS</b><small>暖陽療癒介面</small></div>
 </div></div></section>
-<section id="run" class="section"><div class="wrap"><div class="overline">06 / GET STARTED</div><h2>開啟完整 AI 日記系統</h2><p class="section-lead">本頁為 GitHub Pages 靜態成果展示。Python、AI 呼叫、Google Drive 與 Gradio 的完整功能須在 Colab 中執行。</p><div class="run-grid">
-<div class="card"><h3>使用步驟</h3><ol><li>開啟 Google Colab 程式筆記本。</li><li>在 Colab Secrets 設定自己的 Groq API Key，名稱為 <code>Groq</code>，開啟筆記本存取權。</li><li>安裝套件並依照筆記本中正式版程式的順序執行。</li><li>授權連接自己的 Google Drive。</li><li>啟動最後的 Gradio 介面並設定登入密碼。</li><li>開啟暫時性網址，開始使用日記、歷史紀錄及心情統計。</li></ol><div class="actions" style="margin-bottom:0"><a class="btn colab-link" href="https://colab.research.google.com/github/zhencute/Xiaobao-Happy-Diary/blob/main/xiaobao_diary.ipynb" target="_blank" rel="noopener">▶ 在 Colab 開啟</a><a class="btn secondary repo-link" href="https://github.com/zhencute/Xiaobao-Happy-Diary" target="_blank" rel="noopener">查看 GitHub 原始碼 ↗</a></div></div>
-<div class="card notice"><h3>使用限制與隱私</h3><ul><li>小寶是虛構 AI 角色，並非張澤禹本人。</li><li>AI 可能誤判情緒或生成不適當回覆，使用者可確認並修改。</li><li>需要有效 API Key 與網路；Gradio 測試網址並非永久服務。</li><li>目前為單人使用版本，日記不會自動儲存。</li><li>不要公開 API Key、登入密碼或真實敏感日記。</li><li>本系統不提供心理診斷，亦不取代專業心理協助。</li></ul></div>
+<section id="run" class="section"><div class="wrap"><div class="overline">06 / GET STARTED</div><h2>開啟完整 AI 日記系統</h2><p class="section-lead">本頁為 GitHub Pages 成果展示。正式 Gradio 操作版已部署於 Render，可直接體驗 AI 生成、日記保存、歷史查詢與心情統計，不必開啟 Colab。</p><div class="run-grid">
+<div class="card"><h3>正式操作網頁｜使用步驟</h3><ol><li>點選下方「立即體驗 AI 日記系統」。</li><li>使用展示帳號 <code>demo</code> 及另外提供的密碼登入。</li><li>輸入生活事件，讓 Planner 規劃並由 Writer 生成回覆。</li><li>確認或修改回覆後，主動保存日記。</li><li>查看歷史紀錄、日期查詢及心情統計。</li></ol><div class="actions" style="margin-bottom:0"><a class="btn" href="https://xiaobao-happy-diary.onrender.com" target="_blank" rel="noopener">✨ 立即體驗 AI 日記系統 ↗</a><a class="btn secondary repo-link" href="https://github.com/zhencute/Xiaobao-Happy-Diary" target="_blank" rel="noopener">查看 GitHub 原始碼 ↗</a><a class="btn secondary colab-link" href="https://colab.research.google.com/github/zhencute/Xiaobao-Happy-Diary/blob/main/xiaobao_diary.ipynb" target="_blank" rel="noopener">開啟原始 Colab 筆記本 ↗</a></div><p style="margin:14px 0 0;font-size:.85rem;color:var(--muted)">若要自行執行 Colab 原始版，需在 Secrets 設定自己的 Groq API Key（名稱 Groq），並連接 Google Drive。</p></div>
+<div class="card notice"><h3>使用限制與隱私</h3><ul><li>小寶是虛構 AI 角色，並非張澤禹本人。</li><li>AI 可能誤判情緒或生成不適當回覆，使用者可確認並修改。</li><li>正式操作版使用 Render 免費方案，休眠後可能需等待約一分鐘；AI 依賴 Groq API 使用額度及網路。</li><li>正式操作版日記經確認後保存於目前瀏覽器，清除網站資料或更換裝置可能遺失；不提供跨裝置同步或獨立會員帳號。</li><li>不要公開 API Key、登入密碼或真實敏感日記。</li><li>本系統不提供心理診斷，亦不取代專業心理協助。</li></ul></div>
 </div></div></section>
 </main>
 <footer><div class="wrap"><strong>☀ 小寶的快樂腦迴路</strong>生成式 AI 課程期末專案 · 暖陽日記<br>每一天，都值得被溫柔地記下來。</div></footer>
