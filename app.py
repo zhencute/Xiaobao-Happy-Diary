@@ -1143,9 +1143,13 @@ with gr.Blocks(
             )
 
             stats_chart = gr.BarPlot(
-                x="事件類型",
-                y="篇數",
-                title="生活事件類型分布"
+            x="事件類型",
+            y="篇數",
+            title="生活事件類型分布",
+            x_label_angle=-45,
+            y_axis_format="d",
+            height=450,
+            sort=EVENT_TYPES
             )
 
             with gr.Accordion(
